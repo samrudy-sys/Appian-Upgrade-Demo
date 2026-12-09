@@ -6,7 +6,7 @@
         <uuid>_a-0000e4f2-1a2b-8000-9ba2-011c48011c48_2001</uuid>
         <description>Connected System to Core Policy Administration REST API</description>
         <baseUrl>https://policy-api.internal.example.com/v2</baseUrl>
-        <authType>BASIC_AUTH</authType>
-        <tlsVersion>TLSv1.1</tlsVersion>
+        <authType>OAUTH2_CLIENT_CREDENTIALS</authType>
+        <tlsVersion>TLSv1.3</tlsVersion>
     </connectedSystem>
 </connectedSystemHaul>

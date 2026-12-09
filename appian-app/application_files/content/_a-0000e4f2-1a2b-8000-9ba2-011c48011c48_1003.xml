@@ -5,18 +5,30 @@
         <name>CLM_GetOpenClaimsByAdjuster</name>
         <uuid>_a-0000e4f2-1a2b-8000-9ba2-011c48011c48_1003</uuid>
         <description>Returns open claims assigned to a given adjuster username</description>
-        <definition><![CDATA[a!queryEntity(
-  entity: cons!CLM_ENTITY_CLAIMS,
-  query: a!query(
-    logicalExpression: a!queryLogicalExpression(
-      operator: "AND",
-      filters: {
-        a!queryFilter(field: "assignedAdjuster", operator: "=", value: ri!adjusterUsername),
-        a!queryFilter(field: "status", operator: "=", value: "OPEN")
-      }
-    ),
-    pagingInfo: a!pagingInfo(startIndex: 1, batchSize: 50)
-  )
+        <definition><![CDATA[a!queryRecordType(
+  recordType: recordType!CLM_Claim,
+  fields: {
+    recordType!CLM_Claim.fields.claimRef,
+    recordType!CLM_Claim.fields.policyNumber,
+    recordType!CLM_Claim.fields.assignedAdjuster,
+    recordType!CLM_Claim.fields.status
+  },
+  filters: a!queryLogicalExpression(
+    operator: "AND",
+    filters: {
+      a!queryFilter(
+        field: recordType!CLM_Claim.fields.assignedAdjuster,
+        operator: "=",
+        value: ri!adjusterUsername
+      ),
+      a!queryFilter(
+        field: recordType!CLM_Claim.fields.status,
+        operator: "=",
+        value: "OPEN"
+      )
+    }
+  ),
+  pagingInfo: a!pagingInfo(startIndex: 1, batchSize: 50)
 ).data]]></definition>
     </rule>
 </contentHaul>
