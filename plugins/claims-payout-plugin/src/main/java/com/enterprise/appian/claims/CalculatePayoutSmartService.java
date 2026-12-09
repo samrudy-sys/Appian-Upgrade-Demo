@@ -53,8 +53,7 @@ public class CalculatePayoutSmartService extends AppianSmartService {
             throw new SmartServiceException("claimDocumentId and processId are required");
         }
 
-        // JAVA-001: Deprecated in Appian 24.2, removed in 25.1
-        byte[] rawDoc = contentService.downloadLegacy(claimDocumentId);
+        byte[] rawDoc = contentService.getDocumentContent(claimDocumentId);
         if (rawDoc == null || rawDoc.length == 0) {
             throw new SmartServiceException("Claim document is empty: " + claimDocumentId);
         }
@@ -62,8 +61,7 @@ public class CalculatePayoutSmartService extends AppianSmartService {
         String docText = new String(rawDoc, StandardCharsets.UTF_8).trim();
         BigDecimal grossAmount = new BigDecimal(docText);
 
-        // JAVA-002: Deprecated in Appian 24.1, removed in 25.1
-        Object deductibleObj = processExecutionService.getProcessVariableLegacy(processId, "policyDeductible");
+        Object deductibleObj = processExecutionService.getProcessVariable(processId, "policyDeductible");
         BigDecimal deductible = deductibleObj instanceof BigDecimal
                 ? (BigDecimal) deductibleObj
                 : BigDecimal.ZERO;
