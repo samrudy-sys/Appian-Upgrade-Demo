@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<contentHaul xmlns:a="http://www.appian.com/ae/types/2009">
+    <versionUuid>_a-0000e4f2-1a2b-8000-9ba2-011c48011c48_1004_v1</versionUuid>
+    <rule>
+        <name>CLM_FormatPolicyNumber</name>
+        <uuid>_a-0000e4f2-1a2b-8000-9ba2-011c48011c48_1004</uuid>
+        <description>Normalizes a policy number to uppercase with POL- prefix (25.1 compliant control object)</description>
+        <definition><![CDATA[a!localVariables(
+  local!cleaned: upper(trim(tostring(ri!rawPolicyNumber))),
+  if(
+    a!isNullOrEmpty(local!cleaned),
+    "",
+    if(
+      left(local!cleaned, 4) = "POL-",
+      local!cleaned,
+      "POL-" & local!cleaned
+    )
+  )
+)]]></definition>
+    </rule>
+</contentHaul>

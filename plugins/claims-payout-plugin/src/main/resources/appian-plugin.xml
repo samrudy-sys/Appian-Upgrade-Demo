@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<appian-plugin name="Claims Payout Smart Service" key="com.enterprise.appian.claims.payout-plugin">
+    <plugin-info>
+        <description>Computes net claim payout after policy deductible</description>
+        <vendor name="Enterprise Platform Engineering" url="https://internal.example.com"/>
+        <version>1.4.0</version>
+        <application-version min="23.4.0.0"/>
+    </plugin-info>
+    <smart-service name="Calculate Payout" key="calculatePayout"
+                   class="com.enterprise.appian.claims.CalculatePayoutSmartService"/>
+</appian-plugin>

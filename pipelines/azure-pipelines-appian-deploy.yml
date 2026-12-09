@@ -1,0 +1,86 @@
+# Azure DevOps Pipeline: Appian 25.1 Upgrade Validation, Inspect & Deploy
+# Security model: Devin opens PRs against ADO Git only; this pipeline holds the
+# Appian Deployment REST API key in a protected ADO Variable Group.
+
+trigger:
+  branches:
+    include:
+      - main
+
+pr:
+  branches:
+    include:
+      - main
+
+variables:
+  - group: appian-dev-deployment-secrets # Provides APPIAN_BASE_URL and APPIAN_DEPLOY_API_KEY
+
+stages:
+  - stage: ValidateAndPackage
+    displayName: "Validate Appian 25.1 Compliance & Build Plugin"
+    jobs:
+      - job: Validate
+        pool:
+          vmImage: "ubuntu-latest"
+        steps:
+          - script: |
+              python3 scripts/audit_appian_upgrade.py --fail-on-high
+              python3 scripts/validate_and_package.py --strict
+            displayName: "Audit SAIL/XML & Package Appian ZIP"
+
+          - script: |
+              bash plugins/claims-payout-plugin/build.sh --strict-25.1
+            displayName: "Build & Unit-Test Java Smart Service Plugin (JDK 17 / 25.1 Strict)"
+
+          - script: |
+              node tests/regression/claims_upgrade_regression.spec.js
+            displayName: "Run Upgrade Contract Regression Suite"
+
+          - publish: dist/claims-case-management-25.1.zip
+            artifact: appian-package
+            displayName: "Publish Importable Appian Package"
+
+  - stage: AppianInspectAndDeploy
+    displayName: "Appian Dev Inspect & Deploy (Deployment REST API)"
+    dependsOn: ValidateAndPackage
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: DeployToAppianDev
+        environment: "appian-dev"
+        pool:
+          vmImage: "ubuntu-latest"
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - script: |
+                    set -euo pipefail
+                    PKG="$(Pipeline.Workspace)/appian-package/claims-case-management-25.1.zip"
+
+                    echo "==> Running Appian Inspect via Deployment REST API..."
+                    INSPECT_RESP=$(curl -sS -X POST \
+                      -H "Appian-API-Key: $(APPIAN_DEPLOY_API_KEY)" \
+                      -F "zipFile=@${PKG}" \
+                      -F 'json={"packageFileName":"claims-case-management-25.1.zip"}' \
+                      "$(APPIAN_BASE_URL)/deployment-management/v2/inspections")
+
+                    INSPECT_UUID=$(echo "$INSPECT_RESP" | python3 -c "import sys,json; print(json.load(sys.stdin)['uuid'])")
+                    echo "Inspection UUID: $INSPECT_UUID"
+
+                    # Poll inspection result and fail pipeline on any Appian Inspect error
+                    STATUS=$(curl -sS -H "Appian-API-Key: $(APPIAN_DEPLOY_API_KEY)" \
+                      "$(APPIAN_BASE_URL)/deployment-management/v2/inspections/${INSPECT_UUID}" \
+                      | python3 -c "import sys,json; d=json.load(sys.stdin); print(d.get('status','UNKNOWN'))")
+
+                    if [[ "$STATUS" != "COMPLETED" ]]; then
+                      echo "Appian Inspect did not succeed (status=$STATUS)" >&2
+                      exit 1
+                    fi
+
+                    echo "==> Triggering Appian Deployment..."
+                    curl -sS -X POST \
+                      -H "Appian-API-Key: $(APPIAN_DEPLOY_API_KEY)" \
+                      -F "zipFile=@${PKG}" \
+                      -F 'json={"name":"Claims 25.1 Upgrade","packageFileName":"claims-case-management-25.1.zip"}' \
+                      "$(APPIAN_BASE_URL)/deployment-management/v2/deployments"
+                  displayName: "Inspect & Deploy Package to Appian Dev"

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<processModelHaul xmlns:a="http://www.appian.com/ae/types/2009">
+    <process_model_port>
+        <pm>
+            <meta>
+                <uuid>0002e4f2-3c4d-8000-f92f-7f0000014e7a</uuid>
+                <name>CLM_ProcessClaimPayout</name>
+                <description>Orchestrates claim validation, payout calculation smart service, and payment dispatch</description>
+            </meta>
+            <nodes>
+                <node uuid="node-start-001">
+                    <name>Start Claim Payout</name>
+                    <type>startEvent</type>
+                </node>
+                <node uuid="node-smart-service-002">
+                    <name>Calculate Payout Smart Service</name>
+                    <type>smartService</type>
+                    <pluginKey>com.enterprise.appian.claims.payout-plugin</pluginKey>
+                    <className>com.enterprise.appian.claims.CalculatePayoutSmartService</className>
+                    <inputs>
+                        <input name="claimDocumentId" type="Document"/>
+                        <input name="processId" type="Integer"/>
+                    </inputs>
+                    <outputs>
+                        <output name="netPayoutAmount" type="Decimal"/>
+                        <output name="auditToken" type="Text"/>
+                    </outputs>
+                </node>
+                <node uuid="node-end-003">
+                    <name>Complete Payout</name>
+                    <type>endEvent</type>
+                </node>
+            </nodes>
+        </pm>
+    </process_model_port>
+</processModelHaul>
