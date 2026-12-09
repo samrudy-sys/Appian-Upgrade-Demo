@@ -5,46 +5,52 @@
         <name>CLM_ClaimsWorklistInterface</name>
         <uuid>_a-0000e4f2-1a2b-8000-9ba2-011c48011c48_1001</uuid>
         <description>Primary claims adjuster worklist grid showing open claims</description>
-        <definition><![CDATA[load(
+        <definition><![CDATA[a!localVariables(
   local!pagingInfo: a!pagingInfo(startIndex: 1, batchSize: 20),
   local!statusFilter: "OPEN",
-  with(
-    local!claimsData: a!queryEntity(
-      entity: cons!CLM_ENTITY_CLAIMS,
-      query: a!query(
-        filter: a!queryFilter(field: "status", operator: "=", value: local!statusFilter),
-        pagingInfo: local!pagingInfo
-      )
+  local!claimsData: a!refreshVariable(
+    value: a!queryRecordType(
+      recordType: recordType!CLM_Claim,
+      fields: {
+        recordType!CLM_Claim.fields.claimRef,
+        recordType!CLM_Claim.fields.policyNumber,
+        recordType!CLM_Claim.fields.reserveAmount
+      },
+      filters: a!queryFilter(
+        field: recordType!CLM_Claim.fields.status,
+        operator: "=",
+        value: local!statusFilter
+      ),
+      pagingInfo: local!pagingInfo
     ),
-    a!sectionLayout(
-      label: "Open Claims Worklist",
-      contents: {
-        a!gridField(
-          label: "Assigned Claims",
-          totalCount: local!claimsData.totalCount,
-          identifiers: local!claimsData.identifiers,
-          columns: {
-            a!gridTextColumn(
-              label: "Claim Reference",
-              field: "claimRef",
-              data: index(local!claimsData.data, "claimRef", {})
-            ),
-            a!gridTextColumn(
-              label: "Policy Number",
-              field: "policyNumber",
-              data: index(local!claimsData.data, "policyNumber", {})
-            ),
-            a!gridTextColumn(
-              label: "Reserve Amount",
-              field: "reserveAmount",
-              data: index(local!claimsData.data, "reserveAmount", {})
-            )
-          },
-          value: local!pagingInfo,
-          saveInto: local!pagingInfo
-        )
-      }
-    )
+    refreshAlways: true
+  ),
+  a!sectionLayout(
+    label: "Open Claims Worklist",
+    contents: {
+      a!gridField(
+        label: "Assigned Claims",
+        data: local!claimsData.data,
+        columns: {
+          a!gridColumn(
+            label: "Claim Reference",
+            sortField: "claimRef",
+            value: fv!row[recordType!CLM_Claim.fields.claimRef]
+          ),
+          a!gridColumn(
+            label: "Policy Number",
+            sortField: "policyNumber",
+            value: fv!row[recordType!CLM_Claim.fields.policyNumber]
+          ),
+          a!gridColumn(
+            label: "Reserve Amount",
+            sortField: "reserveAmount",
+            value: fv!row[recordType!CLM_Claim.fields.reserveAmount]
+          )
+        },
+        pagingSaveInto: local!pagingInfo
+      )
+    }
   )
 )]]></definition>
     </interface>

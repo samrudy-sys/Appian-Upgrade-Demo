@@ -5,46 +5,58 @@
         <name>CLM_ClaimDetailForm</name>
         <uuid>_a-0000e4f2-1a2b-8000-9ba2-011c48011c48_1002</uuid>
         <description>Claim review and payout approval form</description>
-        <definition><![CDATA[load(
+        <definition><![CDATA[a!localVariables(
   local!approvalNote: "",
   local!isApproved: false,
   a!formLayout(
     label: "Claim Payout Review - " & ri!claim.claimRef,
-    firstColumnContents: {
-      a!textField(
-        label: "Policy Number",
-        value: rule!CLM_FormatPolicyNumber(ri!claim.policyNumber),
-        readOnly: true
-      ),
-      a!floatingPointField(
-        label: "Requested Payout (GBP)",
-        value: ri!claim.requestedAmount,
-        readOnly: true
-      )
-    },
-    secondColumnContents: {
-      a!paragraphField(
-        label: "Adjuster Approval Notes",
-        value: local!approvalNote,
-        saveInto: local!approvalNote,
-        required: true
+    contents: {
+      a!columnsLayout(
+        columns: {
+          a!columnLayout(
+            contents: {
+              a!textField(
+                label: "Policy Number",
+                value: rule!CLM_FormatPolicyNumber(ri!claim.policyNumber),
+                readOnly: true
+              ),
+              a!floatingPointField(
+                label: "Requested Payout (GBP)",
+                value: ri!claim.requestedAmount,
+                readOnly: true
+              )
+            }
+          ),
+          a!columnLayout(
+            contents: {
+              a!paragraphField(
+                label: "Adjuster Approval Notes",
+                value: local!approvalNote,
+                saveInto: local!approvalNote,
+                required: true
+              )
+            }
+          )
+        }
       )
     },
     buttons: a!buttonLayout(
       primaryButtons: {
-        a!buttonWidgetSubmit(
+        a!buttonWidget(
           label: "Approve Payout",
           value: true,
           saveInto: local!isApproved,
+          submit: true,
           style: "PRIMARY"
         )
       },
       secondaryButtons: {
-        a!buttonWidgetSubmit(
+        a!buttonWidget(
           label: "Cancel",
           value: false,
           saveInto: local!isApproved,
-          skipValidation: true
+          submit: true,
+          validate: false
         )
       }
     )

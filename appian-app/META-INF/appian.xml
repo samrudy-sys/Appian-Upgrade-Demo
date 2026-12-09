@@ -4,8 +4,8 @@
     <application>
         <name>Claims Case Management</name>
         <uuid>_a-0000e4f2-1a2b-8000-9ba2-011c48011c48_0001</uuid>
-        <description>Enterprise Policy and Claims Case Management Application (Exported from Appian 23.4)</description>
-        <appianVersion>23.4.0.0</appianVersion>
+        <description>Enterprise Policy and Claims Case Management Application (Upgraded to Appian 25.1)</description>
+        <appianVersion>25.1.0.0</appianVersion>
         <associatedObjects>
             <globalIdMap>
                 <item>
